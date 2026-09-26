@@ -1,0 +1,13 @@
+:root { color-scheme: dark; --ink: #0d1625; --paper: #f8f0df; --muted: #c8c3bb; --gold: #d9bd80; --line: #8e794e; --serif: "Cinzel", Georgia, serif; --sans: "Figtree", sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--ink); }
+body { color: var(--paper); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #f2d99e; outline-offset: 6px; }
+::selection { background: #d9bd80; color: #101725; }
+* { scrollbar-width: thin; scrollbar-color: #8e794e #0d1625; }
+a { color: inherit; text-underline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

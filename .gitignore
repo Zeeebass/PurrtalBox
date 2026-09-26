@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.local/
+*.tsbuildinfo
+playwright-report/
+test-results/
+.impeccable/review/
+.impeccable/asset-contact.jpg

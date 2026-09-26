@@ -1,0 +1,11 @@
+.page { min-height: 100svh; background: radial-gradient(ellipse at 50% 40%, #203653, #101b2b 65%); display: flex; flex-direction: column; align-items: center; padding: 42px 28px 30px; text-align: center; }
+
+.message { margin: auto 0; padding: 65px 0; max-width: 410px; }
+.symbol { display: grid; place-items: center; color: #e7cf98; width: 82px; height: 100px; border: 1px solid #a28b5b; border-radius: 45px 45px 0 0; margin: 0 auto 36px; }
+.message h1 { font: 400 clamp(27px, 6vw, 36px)/1.4 var(--serif); white-space: pre-line; }
+.message p { font-size: 16px; line-height: 1.8; color: #e0d8c9; white-space: pre-line; }
+.message button { display: inline-flex; align-items: center; gap: 18px; background: transparent; border: 1px solid #b39b6b; padding: 14px 23px; margin-top: 20px; color: #f3dda9; }
+.message button:hover { background: #30415a; }
+
+.spinner { animation: turn 2s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }

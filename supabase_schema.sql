@@ -1,4 +1,4 @@
--- Purrtal Box MVP Supabase schema (three digits; secret Zilean epilogue)
+-- Purrtal Box MVP Supabase schema (three chapter digits plus configured opening digit; secret Zilean epilogue)
 -- Fresh-install proposal, not a migration for an existing database.
 -- zilean_scanned unlocks the secret portal after all three main completions.
 -- zilean_answered records the solved final count question.

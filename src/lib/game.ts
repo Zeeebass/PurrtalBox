@@ -1,7 +1,10 @@
+import { vaultConfig } from "../content/vault";
+
 export const champions = ["yuumi", "morgana", "lux"] as const;
 export type Champion = typeof champions[number];
 export type TapTarget = Champion | "zilean";
-export const digitOrder: readonly Champion[] = ["yuumi", "morgana", "lux"];
+export type DigitSource = "opening" | Champion;
+export const digitOrder: readonly DigitSource[] = ["opening", ...vaultConfig.chapterOrder];
 export const chapterPrerequisite: Record<Champion, Champion | null> = {
   yuumi: null,
   morgana: "yuumi",
@@ -23,7 +26,7 @@ export type GameRow = {
 };
 export type GameState = {
   completed: Record<Champion, boolean>;
-  digits: Record<Champion, number | null>;
+  digits: Record<DigitSource, number | null>;
   secretUnlocked: boolean;
   zileanAnswered: boolean;
   finished: boolean;
@@ -52,7 +55,7 @@ export function tapPatch(row: GameRow, target: TapTarget): Partial<GameRow> {
 }
 export function publicState(row: GameRow, mode: GameState["mode"]): GameState {
   const completed = Object.fromEntries(champions.map(c => [c, row[`${c}_complete`]])) as GameState["completed"];
-  const digits = Object.fromEntries(champions.map(c => [c, completed[c] ? row[`${c}_digit`] : null])) as GameState["digits"];
+  const digits = { opening: vaultConfig.openingDigit, ...Object.fromEntries(champions.map(c => [c, completed[c] ? row[`${c}_digit`] : null])) } as GameState["digits"];
   const secretUnlocked = allComplete(row) && row.zilean_scanned;
   const zileanAnswered = secretUnlocked && row.zilean_answered;
   return { completed, digits, secretUnlocked, zileanAnswered, finished: zileanAnswered && row.zilean_final_complete, mode, updatedAt: row.updated_at };
@@ -60,6 +63,11 @@ export function publicState(row: GameRow, mode: GameState["mode"]): GameState {
 export function completionChanges(before: GameState, after: GameState): TapTarget[] {
   return [...champions.filter(c => !before.completed[c] && after.completed[c]),
     ...(!before.secretUnlocked && after.secretUnlocked ? ["zilean" as const] : [])];
+}
+export function getVaultCode(state: GameState): string | null {
+  if (!champions.every(c => state.completed[c])) return null;
+  const digits = digitOrder.map(source => state.digits[source]);
+  return digits.every(digit => digit !== null && Number.isInteger(digit) && digit >= 0 && digit <= 9) ? digits.join("") : null;
 }
 export function freshPreview(): GameRow {
   return { game_key: "local-preview", yuumi_complete: false, morgana_complete: false, lux_complete: false,

@@ -1,10 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Expand, LoaderCircle, LockKeyhole, Pause, Play, RotateCcw, ScanLine, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Expand, LoaderCircle, LockKeyhole, RotateCcw, ScanLine, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { backgrounds, chapterInfo, chapters, intro, revisits, secret, storyQuestions, vault, type Scene } from "@/content/story";
-import { chapterPrerequisite, champions, completionChanges, digitOrder, isChapterUnlocked, type Champion, type GameState, type TapTarget } from "@/lib/game";
+import { backgrounds, chapterInfo, chapters, digitLabels, intro, revisits, secret, storyQuestions, vault, type Scene } from "@/content/story";
+import { chapterPrerequisite, champions, completionChanges, digitOrder, getVaultCode, isChapterUnlocked, type Champion, type GameState, type TapTarget } from "@/lib/game";
 import styles from "./Novel.module.css";
 
 type View = "opening" | "intro" | "hub" | Champion | "vault" | "zilean" | "ending";
@@ -44,14 +44,13 @@ export function Novel() {
   const [debug, setDebug] = useState(false);
   const [debugError, setDebugError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [still, setStill] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [journal, setJournal] = useState(false);
   const [entering, setEntering] = useState<PortalEntry | null>(null);
   const [answer, setAnswer] = useState("");
   const [answerError, setAnswerError] = useState("");
   const reduced = useReducedMotion();
-  const noMotion = mounted && (still || !!reduced);
+  const noMotion = mounted && !!reduced;
   const inFlight = useRef(false);
   const { view, index } = position;
   const scenes = storyFor(view, position.revisit);
@@ -91,20 +90,19 @@ export function Novel() {
     const visible = () => { if (!document.hidden) void refresh(); };
     document.addEventListener("visibilitychange", visible);
     setDebug(new URLSearchParams(window.location.search).get("debug") === "1");
-    try { setStill(localStorage.getItem("purrtal-still") === "true"); } catch {}
     return () => { clearInterval(timer); document.removeEventListener("visibilitychange", visible); };
   }, [refresh]);
   useEffect(() => { if (game) try { localStorage.setItem(storageKey, JSON.stringify(position)); } catch {} }, [position, game]);
   useEffect(() => {
     if (!notification) return;
-    const id = setTimeout(() => setNotification(null), reduced || still ? 2000 : 3400);
+    const id = setTimeout(() => setNotification(null), reduced ? 2000 : 3400);
     return () => clearTimeout(id);
-  }, [notification, reduced, still]);
+  }, [notification, reduced]);
   useEffect(() => {
     if (notification !== "zilean") return;
-    const timer = setTimeout(() => go("zilean"), still || reduced ? 0 : 1600);
+    const timer = setTimeout(() => go("zilean"), reduced ? 0 : 1600);
     return () => clearTimeout(timer);
-  }, [notification, still, reduced, go]);
+  }, [notification, reduced, go]);
   useEffect(() => {
     const next = scenes[index + 1];
     if (next && next.background !== scene?.background) { const img = new Image(); img.src = next.background; }
@@ -158,7 +156,6 @@ export function Novel() {
       setPosition({ ...position, index: Math.min(index + 1, scenes.length - 1) });
     } catch (e) { setAnswerError((e as Error).message); } finally { setBusy(false); }
   }
-  function toggleMotion() { const value = !still; setStill(value); try { localStorage.setItem("purrtal-still", String(value)); } catch {} }
   async function fullscreen() {
     try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
     catch { setError("Fullscreen is unavailable in this browser. You can keep playing here."); }
@@ -167,6 +164,7 @@ export function Novel() {
   const background = scene?.background ?? (view === "hub" ? backgrounds.hub : view === "ending" ? backgrounds.ending : backgrounds.opening);
   const title = view === "intro" ? "A little unexpected company" : view === "zilean" ? "The Last Purrtal" : view === "vault" ? "Three paths. One lock." : champions.includes(view as Champion) ? chapterInfo[view as Champion].title : "";
   const showCode = view === "vault" && index === vault.length - 1;
+  const vaultCode = game ? getVaultCode(game) : null;
   const question = scene?.question ? storyQuestions[scene.question] : null;
   const unansweredQuestion = !!question && !game?.zileanAnswered;
   return <MotionConfig reducedMotion={noMotion ? "always" : "user"}>
@@ -205,7 +203,6 @@ export function Novel() {
         <div className={styles.tools}>
           {scene && view !== "intro" && <button className={styles.tool} onClick={() => go("hub")} aria-label="Return to the hub" title="Return to the hub"><ArrowLeft size={18} /></button>}
           {view !== "opening" && <button className={styles.tool} onClick={() => setJournal(!journal)} aria-label={journal ? "Close collected digits" : "View collected digits"} title="Collected digits" aria-expanded={journal}><BookOpen size={18} /></button>}
-          <button className={styles.tool} onClick={toggleMotion} aria-label={still ? "Enable gentle motion" : "Pause decorative motion"} aria-pressed={still}>{still ? <Play size={16} /> : <Pause size={16} />}</button>
           <button className={`${styles.tool} ${styles.fullscreen}`} onClick={fullscreen} aria-label="Toggle fullscreen"><Expand size={17} /></button>
         </div>
       </header>}
@@ -256,15 +253,15 @@ export function Novel() {
             </div>
             {answerError && <p id="zilean-answer-error" className={styles.answerError} role="alert">{answerError}</p>}
           </form> : <p className={styles.answerAccepted}><Check size={16} /> The count is remembered.</p>)}
-          {showCode && <><div className={styles.vaultDigits}>{digitOrder.map(c => <div key={c}><strong>{game?.digits[c] ?? "—"}</strong><span>{chapterInfo[c].name}</span></div>)}</div><p className={styles.vaultInstruction}>Open the vault in your box. See what it kept for you.</p></>}
+          {showCode && <><div className={styles.vaultDigits} role="group" aria-label={`Vault code: ${vaultCode ?? "pending"}`}>{digitOrder.map(c => <div key={c}><strong>{game?.digits[c] ?? "—"}</strong><span>{digitLabels[c]}</span></div>)}</div><p className={styles.vaultInstruction}>Open the vault in your box. See what it kept for you.</p></>}
           <div className={styles.dialogueFooter}>
             <button className={styles.previous} onClick={() => setPosition({ ...position, index: index - 1 })} disabled={index === 0} aria-label="Previous dialogue"><ArrowLeft size={16} /></button>
-            {waiting ? <span className={styles.waiting} role="status"><ScanLine size={18} /><span>Find the hidden tag. Tap it with your phone.</span></span> : showCode || unansweredQuestion ? null : <button className={styles.continue} onClick={() => void advance()} disabled={busy}>{busy ? "Saving…" : index === scenes.length - 1 ? view === "intro" ? "Enter Yuumi’s Purrtal" : view === "zilean" ? "Finish the story" : "Return to the Purrtals" : "Continue"}<ArrowRight size={17} /></button>}
+            {waiting ? <span className={styles.waiting} role="status"><ScanLine size={18} /><span>{scene.gateHint ?? "Find the hidden tag. Tap it with your phone."}</span></span> : showCode || unansweredQuestion ? null : <button className={styles.continue} onClick={() => void advance()} disabled={busy}>{busy ? "Saving…" : index === scenes.length - 1 ? view === "intro" ? "Enter Yuumi’s Purrtal" : view === "zilean" ? "Finish the story" : "Return to the Purrtals" : "Continue"}<ArrowRight size={17} /></button>}
           </div>
         </section>
       </>}
 
-      {view !== "ending" && journal && <aside className={styles.journal} aria-label="Collected digits"><div className={styles.journalTitle}><h2>Your discoveries</h2><button className={styles.tool} onClick={() => setJournal(false)} aria-label="Close discoveries"><X size={18} /></button></div>{digitOrder.map(c => <div className={styles.journalRow} key={c}><span>{chapterInfo[c].name}</span><strong>{game?.completed[c] ? game.digits[c] : "—"}</strong></div>)}{complete === 3 && <button className={styles.smallAction} onClick={() => go("vault")}>Open the way <ArrowRight size={16} /></button>}</aside>}
+      {view !== "ending" && journal && <aside className={styles.journal} aria-label="Collected digits"><div className={styles.journalTitle}><h2>Your discoveries</h2><button className={styles.tool} onClick={() => setJournal(false)} aria-label="Close discoveries"><X size={18} /></button></div>{digitOrder.map(c => <div className={styles.journalRow} key={c}><span>{digitLabels[c]}</span><strong>{(c === "opening" || game?.completed[c]) ? game?.digits[c] ?? "—" : "—"}</strong></div>)}{complete === 3 && <button className={styles.smallAction} onClick={() => go("vault")}>Open the way <ArrowRight size={16} /></button>}</aside>}
 
       {view !== "ending" && notification && notification !== "zilean" && <div className={`${styles.restorationMagic} ${styles[`${notification}Restoration`]}`} data-restoration={notification} aria-hidden="true">
         <div className={styles.restorationWash} />

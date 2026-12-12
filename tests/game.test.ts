@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { allComplete, champions, completionChanges, digitOrder, freshPreview, isChapterUnlocked, normalizeCountAnswer, publicState, tapPatch } from "../src/lib/game";
+import { allComplete, champions, completionChanges, digitOrder, freshPreview, getVaultCode, isChapterUnlocked, normalizeCountAnswer, publicState, tapPatch } from "../src/lib/game";
+import { vaultConfig } from "../src/content/vault";
 import { backgrounds, chapters, intro, revisits, secret, vault } from "../src/content/story";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -10,7 +11,8 @@ test("physical loop follows Yuumi, Morgana, then Lux", () => {
   assert.throws(() => tapPatch(row, "zilean"));
   assert.throws(() => tapPatch(row, "morgana"), /Yuumi/);
   assert.throws(() => tapPatch(row, "lux"), /Morgana/);
-  assert.deepEqual(publicState(row, "preview").digits, { yuumi: null, morgana: null, lux: null });
+  assert.deepEqual(publicState(row, "preview").digits, { opening: vaultConfig.openingDigit, yuumi: null, morgana: null, lux: null });
+  assert.equal(getVaultCode(publicState(row, "preview")), null);
   assert.equal(isChapterUnlocked(publicState(row, "preview").completed, "yuumi"), true);
   assert.equal(isChapterUnlocked(publicState(row, "preview").completed, "morgana"), false);
   assert.equal(isChapterUnlocked(publicState(row, "preview").completed, "lux"), false);
@@ -23,13 +25,31 @@ test("physical loop follows Yuumi, Morgana, then Lux", () => {
     assert.equal(after.secretUnlocked, false);
   }
   assert.equal(allComplete(row), true);
-  assert.equal(digitOrder.map(c => publicState(row, "preview").digits[c]).join(""), "372");
+  assert.equal(getVaultCode(publicState(row, "preview")), `${vaultConfig.openingDigit}372`);
   const before = publicState(row, "preview");
   row = { ...row, ...tapPatch(row, "zilean") };
   const after = publicState(row, "preview");
   assert.equal(after.secretUnlocked, true);
   assert.deepEqual(completionChanges(before, after), ["zilean"]);
   assert.deepEqual(completionChanges(after, after), []);
+});
+
+test("the introduction gives one opening digit without completing a chapter", () => {
+  const gifts = intro.filter(scene => scene.digit === "opening");
+  assert.equal(gifts.length, 1);
+  assert.equal(gifts[0].speaker, "yuumi");
+  assert.equal(gifts[0].gate, undefined);
+  assert.match(gifts[0].text, /first/i);
+  assert.deepEqual(publicState(freshPreview(), "preview").completed, { yuumi: false, morgana: false, lux: false });
+});
+
+test("four-digit code uses configured order and preserves zero-valued rewards on reload", () => {
+  const row = { ...freshPreview(), yuumi_complete: true, morgana_complete: true, lux_complete: true,
+    yuumi_digit: 0, morgana_digit: 8, lux_digit: 4 };
+  const state = publicState(JSON.parse(JSON.stringify(row)), "live");
+  assert.deepEqual(digitOrder, ["opening", ...vaultConfig.chapterOrder]);
+  assert.equal(getVaultCode(state), `${vaultConfig.openingDigit}084`);
+  assert.equal(getVaultCode({ ...state, digits: { ...state.digits, lux: null } }), null);
 });
 test("corrupt early Zilean flag cannot unlock the secret or finale", () => {
   const state = publicState({ ...freshPreview(), zilean_scanned: true, zilean_final_complete: true }, "preview");

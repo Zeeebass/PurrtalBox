@@ -54,7 +54,7 @@ This record describes the implemented visual novel in `src/components/Novel.tsx`
 - Fullscreen paintings with separately layered character sprites.
 - Antique gold rules and warm text over twilight ink.
 - Cinzel for world identity; Figtree for reading and controls.
-- Gentle scene transitions with an explicit still mode.
+- Gentle scene transitions with automatic reduced-motion support.
 
 ## Colors
 
@@ -92,7 +92,7 @@ The story is a single isolated stage, sized to `100svh` with a 760-pixel minimum
 
 The desktop hub places three transparent navigation targets over the supplied three-door painting. Each target has a name, path title, and action, locked, or completion status. The required order is Yuumi, Morgana, Lux; a locked destination names the chapter that must be restored first. The secret destination is absent from navigation until unlocked; it then appears as a separate text action. Do not add an empty fourth slot.
 
-At widths of 760 pixels and below, the stage has a 780-pixel minimum height and may require vertical scrolling on shorter screens. Dialogue widens to 88%, sprites move upward, the fullscreen control disappears, and portal choices become vertically stacked dark rows. The hub artwork remains a cropped backdrop. Dialogue becomes 16 pixels with 1.6 line-height. The digits journal fits within the available width.
+At widths of 760 pixels and below, the stage has a 780-pixel minimum height and may require vertical scrolling on shorter screens. Dialogue widens to 88%, sprites move upward, the fullscreen control disappears, and portal choices become vertically stacked dark rows. The hub artwork remains a cropped backdrop. Dialogue becomes 16 pixels with 1.6 line-height. The digits journal fits within the available width. The vault code uses four equal columns in Opening, Yuumi, Morgana, Lux order; the opening gift remains accessible in the journal after its introduction scene.
 
 At desktop widths of at least 800 pixels and heights of at most 800 pixels, the stage minimum drops to 640 pixels, header spacing tightens, and dialogue becomes 17 pixels with 1.55 line-height. These are implemented adaptations, not a promise that every scene fits without scrolling at every viewport size.
 
@@ -102,7 +102,7 @@ Phone NFC confirmations use a separate centered column with a 410-pixel message 
 
 Depth comes from the painting, layered transparent sprites, dark vignettes, and thin borders. Dialogue uses a nearly opaque diagonal ink gradient so the artwork does not interfere with reading. Headings have diffuse dark text shadows; sprites have a soft drop shadow. Portal hover and focus introduce an inset colored glow. Clock rings use diffuse gold light during the secret reveal. These are scene effects, not a generic floating-card shadow system.
 
-Background changes crossfade over one second; sprite changes fade and move 14 pixels over 0.4 seconds. Entering a main portal uses a 1.6-second full-screen crossing before the destination appears. A shared expanding arch preserves spatial continuity without repeating the small portal icon. Dense sparkles and magical dust carry the motion, while their material changes by world: Yuumi has orbiting blue-and-gold star paths, Morgana draws a violet veil through pale glints, and Lux refracts white-and-gold rays into prismatic shards. A newly observed secret reveal uses a 3.4-second desaturation and clock-ring sequence. Reduced motion or the player's pause control replaces spatial movement with a brief static color field, sparkling threshold, and written destination. A restored session establishes a baseline without replaying discovery effects. The sidecar carries the exact motion and shadow extensions.
+Background changes crossfade over one second; sprite changes fade and move 14 pixels over 0.4 seconds. Entering a main portal uses a 1.6-second full-screen crossing before the destination appears. A shared expanding arch preserves spatial continuity without repeating the small portal icon. Dense sparkles and magical dust carry the motion, while their material changes by world: Yuumi has orbiting blue-and-gold star paths, Morgana draws a violet veil through pale glints, and Lux refracts white-and-gold rays into prismatic shards. A newly observed secret reveal uses a 3.4-second desaturation and clock-ring sequence. The device's reduced-motion preference replaces spatial movement with a brief static color field, sparkling threshold, and written destination. The manual pause/play control was removed at the user's request. A restored session establishes a baseline without replaying discovery effects. The sidecar carries the exact motion and shadow extensions.
 
 ## Shapes
 
@@ -139,7 +139,7 @@ Desktop discovery notifications use a bordered ink surface, warm text, and a pol
 - **Do** preserve separate painting, sprite, and dialogue layers.
 - **Do** use supplied optimized artwork and retain its provenance mapping.
 - **Do** preserve readable ink surfaces, visible keyboard focus, and written progress states.
-- **Do** keep state changes understandable when decorative motion is paused.
+- **Do** keep state changes understandable with reduced motion.
 
 ### Don't:
 

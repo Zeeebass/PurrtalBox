@@ -1,8 +1,8 @@
-import type { Champion } from "@/lib/game";
+import type { Champion, DigitSource } from "@/lib/game";
 
 export type Character = Champion | "zilean";
 export type StoryQuestion = "zileanYuumiCount";
-export type Scene = { speaker: Character | "narrator"; text: string; background: string; sprite?: string; companion?: string; gate?: Champion; digit?: Champion; question?: StoryQuestion };
+export type Scene = { speaker: Character | "narrator"; text: string; background: string; sprite?: string; companion?: string; gate?: Champion; gateHint?: string; digit?: DigitSource; question?: StoryQuestion };
 const bg = (name: string) => `/assets/backgrounds/${name}.webp`;
 const art = (person: Character, pose: string) => `/assets/characters/${person}/${person}-${pose}.webp`;
 export const backgrounds = { opening: bg("dormant-courtyard"), hub: bg("portal-hub"), epilogue: bg("epilogue-terrace"), ending: bg("yuumi-end-card"), secret: bg("zilean-observatory") };
@@ -18,6 +18,12 @@ export const storyQuestions: Record<StoryQuestion, { label: string; placeholder:
     submitLabel: "Answer Zilean"
   }
 };
+export const digitLabels: Record<DigitSource, string> = {
+  opening: "Opening",
+  yuumi: chapterInfo.yuumi.name,
+  morgana: chapterInfo.morgana.name,
+  lux: chapterInfo.lux.name
+};
 const scene = (speaker: Scene["speaker"], text: string, background: string, pose = "welcome", extra: Partial<Scene> = {}): Scene => ({
   speaker, text, background: bg(background), ...(speaker !== "narrator" ? { sprite: art(speaker, pose) } : {}), ...extra
 });
@@ -25,26 +31,27 @@ const scene = (speaker: Scene["speaker"], text: string, background: string, pose
 // Based on STORY.md, expanded at the user's request. Art and scene boundaries are editable here.
 export const intro: Scene[] = [
   scene("yuumi", "Oh! Finally, someone found me.\nYou have no idea how glad I am to see you.", "dormant-courtyard"),
-  scene("yuumi", "I wasn't supposed to use this box.\nI only meant to have a little look... and accidentally opened a few Purrtals.\nThen a few more.", "dormant-courtyard", "surprised"),
+  scene("yuumi", "This box isn't mine. I stole it.\nI only meant to peek inside... but I opened a few Purrtals.\nThen a few more.", "dormant-courtyard", "surprised"),
   scene("yuumi", "Now everything is scattered, and I can't put it right on my own.\nI've made such a mess.\nWill you help me? Please?", "dormant-courtyard", "curious"),
   scene("yuumi", "It was very quiet before you came.\nEven the doors had forgotten what they were waiting for.", "dormant-courtyard", "content"),
   scene("yuumi", "Then you opened the box.\nOn this side, it felt like someone opening a window.", "dormant-courtyard", "welcome"),
   scene("yuumi", "I can follow a path between stars, but I can’t reach the things beside your hands.\nFor that, I’ll need you.", "dormant-courtyard", "curious"),
   scene("yuumi", "I’ll watch this side. You watch yours.\nIf something here feels unfinished, perhaps its other half is waiting in your box.", "dormant-courtyard", "content"),
   scene("yuumi", "Three paths are still connected to this box.\nMine is... messy. Morgana’s is hiding something.\nAnd Lux keeps insisting everything becomes obvious if you ‘just look at the light.’", "portal-hub", "welcome"),
+  scene("yuumi", "Oh! Before we start—there’s one number I do remember.\nKeep this one first.\nThe other three are… somewhere beyond the Purrtals.", "portal-hub", "content", { digit: "opening" }),
   scene("yuumi", "We'll start with my Purrtal.\nOnce we put my mess right, the next path should find us.", "portal-hub", "content")
 ];
 export const chapters: Record<Champion, Scene[]> = {
   yuumi: [
-    scene("yuumi", "Welcome to my Purrtal!\nIt looked different before. Probably.", "yuumi-library"),
+    scene("yuumi", "It looked different before, I swear.\nNot this messy.\nI got lost, and now everything is all over the place.", "yuumi-library", "surprised"),
     scene("yuumi", "I left a few things lying around in your box.\nThen I left a few things on those things.\nIt may be time to clean up.", "yuumi-library", "surprised"),
     scene("yuumi", "Every wandering thing deserves somewhere to come home to.\nEven the little pieces I scattered upstairs in your world.", "yuumi-library", "content"),
     scene("yuumi", "I would put them away myself, but my paws are on the wrong side of the Purrtal.\nWill you help me tidy the upper layer of your box?", "yuumi-library", "curious"),
-    scene("yuumi", "Those little magnets aren't meant to stay scattered.\nFind their resting place and move them there, one by one.", "yuumi-library", "curious"),
+    scene("yuumi", "Those little books aren't meant to stay scattered.\nHelp me put the library back in order. Find where they belong, and return them one by one.", "yuumi-library", "curious"),
     scene("yuumi", "Bring them close. Feel that little pull?\nSome things recognise home before we do.", "yuumi-library", "content"),
     scene("yuumi", "I thought a path was something you had to follow.\nPerhaps this one is something we have to make room for.", "yuumi-library", "curious"),
     scene("yuumi", "Once everything is put away, look at the space you have cleared.\nI think I've been keeping a doorway under my mess.\nVery sensible place for it. Very inconvenient cat.", "yuumi-library", "surprised"),
-    scene("yuumi", "A little room for a little magic.\nWhen the magnets are in place, bring your phone to the spot you've uncovered.\nOne little tap should let my Purrtal through.", "yuumi-library", "curious", { gate: "yuumi" }),
+    scene("yuumi", "A little room for a little magic.\nYou carry a small glass window of your own. It wakes at a touch, doesn't it?\nWake it, then hold its back close to the place you've uncovered. Perhaps our worlds can meet there.", "yuumi-library", "curious", { gate: "yuumi", gateHint: "The doorway is clear. Something from your world must reach it." }),
     scene("yuumi", "THERE! You made room, and the magic found its way back.\nOne Purrtal restored.\nI should tidy up more often. Don't tell anyone I said that.", "yuumi-library", "welcome"),
     scene("yuumi", "Keep this one:", "yuumi-library", "content", { digit: "yuumi" })
   ],
@@ -92,19 +99,22 @@ export const vault: Scene[] = [
   scene("yuumi", "That’s all three!\nWhich means...\n...we’re done?", "portal-hub", "welcome"),
   scene("yuumi", "We’re not done, are we?", "portal-hub", "surprised"),
   scene("yuumi", "Listen. No more paths pulling in different directions.\nThey’re all leading back to your hands.", "portal-hub", "content"),
-  scene("yuumi", "One number from making a little room.\nOne from behind a wall. One from a little light.", "portal-hub", "curious"),
+  scene("yuumi", "The number I remembered comes first.\nThen one from making a little room.\nOne from behind a wall. One from a little light.", "portal-hub", "curious"),
   scene("yuumi", "They don’t look like much on their own.\nBut some things only make sense when you bring them together.", "portal-hub", "content"),
   scene("yuumi", "Keep them in the order shown.\nI’ve done enough rearranging for one adventure.", "portal-hub", "welcome"),
-  scene("narrator", "Three paths.\nThree numbers.\nOne lock.", "portal-hub")
+  scene("narrator", "Three paths.\nFour numbers.\nOne lock.", "portal-hub")
 ];
 export const secret: Scene[] = [
   scene("narrator", "...\nA fourth Purrtal has been detected.", "zilean-observatory"),
   scene("zilean", "Ah.\nFinally.", "zilean-observatory"),
   scene("zilean", "I leave one box unattended for a moment...", "zilean-observatory"),
-  scene("yuumi", "In my defense, the portals were already there.", "zilean-observatory", "surprised"),
-  scene("zilean", "They were not.", "zilean-observatory"),
+  scene("yuumi", "In my defense, I was going to bring it back.", "zilean-observatory", "surprised"),
+  scene("zilean", "After stealing it, opening its Purrtals, and scattering its library?", "zilean-observatory"),
+  scene("yuumi", "I was going to tidy up before you noticed.", "zilean-observatory", "surprised"),
+  scene("zilean", "I am the protector of this box.\nI watch over its paths, and what they keep safe.\nEven when a curious cat carries it off.", "zilean-observatory"),
   scene("zilean", "The vault was never the end of this journey.\nIt was merely the moment you needed to reach.", "zilean-observatory"),
   scene("zilean", "We count time in hours because hours are easy to count.\nWhat fills them is another matter.", "zilean-observatory"),
+  scene("zilean", "Sometimes, hours feel like minutes when you spend them with the right person.\nFor a little while, you forget to count at all.", "zilean-observatory"),
   scene("zilean", "A moment spent looking carefully. A hand reaching back to help.\nSmall things, until you find you remember them.", "zilean-observatory"),
   scene("yuumi", "I mostly remember getting us lost.\nBut you stayed. That was my favourite part.", "zilean-observatory", "content"),
   scene("zilean", "Then perhaps the wandering was not wasted.\nThere are things we only notice when someone walks beside us.", "zilean-observatory"),

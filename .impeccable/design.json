@@ -85,7 +85,7 @@
       },
       {
         "name": "reduced-motion",
-        "value": "prefers-reduced-motion or player pause",
+        "value": "prefers-reduced-motion",
         "purpose": "Replace portal rushing, rotation, and decorative rift movement with brief static color, symbols, and readable destination changes."
       }
     ],
@@ -142,7 +142,7 @@
     ],
     "dos": [
       "Preserve readable dialogue and visible keyboard focus.",
-      "Keep progression understandable with decorative motion paused."
+      "Keep progression understandable with reduced motion."
     ],
     "donts": [
       "Do not turn the experience into a comic grid.",

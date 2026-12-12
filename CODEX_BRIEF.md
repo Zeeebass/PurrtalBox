@@ -2,11 +2,11 @@
 
 ## 1. Concept
 
-Updated 2026-09-20 to follow STORY.md and the user's three-digit/four-portal correction. This replaces the earlier Zilean opening scan and four-digit finale.
+Updated 2026-12-12 for the confirmed four-digit physical lock: Yuumi gives the opening digit (7) during the introduction, followed by one digit from each of the three main chapters. Zilean remains secret and gives no digit. This supersedes the earlier three-digit lock plan while preserving the original supplied story in STORY.md.
 
 Purrtal Box combines a physical gift puzzle box with a desktop visual novel: one fullscreen background at a time, separate character sprites, a dialogue box, and click-through scenes. Designated scenes wait for their corresponding NFC state update. The phone is only an NFC remote and confirmation screen.
 
-There are three main portals (Yuumi, Morgana, Lux), three vault digits, and one secret fourth portal (Zilean). There are four NFC tags total. The introduction enters Yuumi directly. The hub subsequently shows the three main destinations in their required order, with later paths visibly locked until their prerequisite is complete. Zilean's card/tag is inside the physical three-digit Riftbound Vault. The false bottom contains the personal letter and belongs only to the epilogue.
+There are three main portals (Yuumi, Morgana, Lux), four vault digits (one opening gift and three chapter rewards), and one secret fourth portal (Zilean). There are four NFC tags total. The introduction enters Yuumi directly. The hub subsequently shows the three main destinations in their required order, with later paths visibly locked until their prerequisite is complete. Zilean's card/tag is inside the physical four-digit Riftbound Vault. The false bottom contains the personal letter and belongs only to the epilogue.
 
 The confirmed chapter order is Yuumi, then Morgana, then Lux. A completed chapter unlocks the next portal, and completed portals remain revisitable. Server-side NFC writes enforce the same prerequisites, so scanning a later tag early cannot skip the story.
 
@@ -14,7 +14,7 @@ The confirmed chapter order is Yuumi, then Morgana, then Lux. A completed chapte
 
 ## 2. Opening and live interaction
 
-Start in a dormant world, then introduce Yuumi through ordinary click-through story progression. No NFC scan is required to start. Yuumi admits she scattered the Purrtals and becomes the travelling companion. The introduction leads directly into Yuumi's chapter. After Yuumi is restored, the hub presents Morgana as the next path and Lux as a locked future path.
+Start in a dormant world, then introduce Yuumi through ordinary click-through story progression. No NFC scan is required to start. Before entering her portal, Yuumi gives the first lock digit, configured as 7 in src/content/vault.ts. Display it in its own dialogue beat and retain it in collected digits after its reveal and on refresh, without completing a chapter or triggering a restoration effect. Yuumi admits she stole the box, opened its Purrtals, and made a mess; she becomes the travelling companion, not the box's owner. Its true protector and overseer is Zilean, whose identity and role are revealed only after the vault scan. The introduction leads directly into Yuumi's chapter. After Yuumi is restored, the hub presents Morgana as the next path and Lux as a locked future path.
 
 Do not show Zilean, his name as a destination, or a locked fourth-portal placeholder. The secret must survive until the vault's NFC scan.
 
@@ -34,7 +34,7 @@ Completed portals remain marked and revisitable. A revisit keeps the champion-sp
 
 ### Yuumi - The Wayward Path
 
-Chaos, curiosity, routes, books, stars, blue and gold. The player helps Yuumi clean the visible upper layer by moving magnets to their intended resting place. This clears space for the phone to reach Yuumi's NFC spot. Hint that putting things away uncovers a doorway, then invite a phone tap in the cleared space. The exact magnet count, placement, and NFC location remain to be designed. There is no electronic magnet-position detection: the valid NFC scan sets yuumi_complete and reveals one digit; the chaotic portal stabilizes. This confirmed cleanup mechanic supersedes the original card-and-sleeve route in STORY.md.
+Chaos, curiosity, routes, books, stars, blue and gold. The chapter opens with Yuumi reacting to the disorder and getting lost, rather than repeating her introduction. The physical magnets are miniature books with covers; player dialogue calls them books and frames the task as tidying the library in the visible upper layer. Moving them to their intended resting place clears access to Yuumi's NFC spot. Hint that putting books away uncovers a doorway, then describe the phone indirectly as a small glass window that wakes at a touch: wake it and hold its back near the uncovered spot. Keep Yuumi's waiting message in the same puzzle language rather than giving away the phone or NFC tag. The exact book count, placement, and NFC location remain to be designed. There is no electronic magnet-position detection: the valid NFC scan sets yuumi_complete and reveals one digit; the chaotic portal stabilizes. This confirmed cleanup mechanic supersedes the original card-and-sleeve route in STORY.md.
 
 ### Morgana - The Veiled Path
 
@@ -42,15 +42,15 @@ Darkness, hidden information, shadows, chains, violet and black. The flipping/do
 
 ### Lux - The Luminous Path
 
-Light, revelation, patterns, white, gold and blue. Close the box, shine light through the top hole, and look through Morgana's viewing hole. Light reveals a target on the normal visible floor; reopen the box and tap the Lux NFC there. The exact target marker remains undecided. A scan sets lux_complete and reveals one digit with a prism/light effect. The false bottom is not involved.
+Light, revelation, patterns, white, gold and blue. The current physical design replaces the proposed top hole with the existing half-moon-shaped opening in the opposite side of the box; do not require a new hole in the lid. A 5 cm-wide white paper strip across the normal visible floor will carry multiple runes and symbols. Include a moon at the Lux NFC location so the target blends into the other icons. With the box closed, the player shines light through the side opening and looks through Morgana's viewing hole, moving the light toward the matching moon. Reopen the box and tap the Lux NFC there. The intended discovery is the match between the light shape and the moon symbol. Verify the actual light shape, angle, visibility from Morgana's hole, and target size/position physically before fixing the artwork; a crisp moon projection is not yet established. Exact rune artwork remains open. Do not add an explanatory dialogue hint for the shape match; the player should discover it. A scan sets lux_complete and reveals one digit with a prism/light effect. The false bottom is not involved.
 
 ---
 
-## 5. Three digits open the vault
+## 5. Four digits open the vault
 
-When yuumi_complete, morgana_complete, and lux_complete are all true, reveal the complete three-digit vault code and prompt the player to open the physical vault. Default digit order from STORY.md: Yuumi, Morgana, Lux. Keep the order configurable, separate from completion order and animation logic. Actual digit values remain unset.
+When yuumi_complete, morgana_complete, and lux_complete are all true, reveal the complete four-digit vault code and prompt the player to open the physical vault. Default code order: Opening, Yuumi, Morgana, Lux. The opening digit is 7, configured in src/content/vault.ts; the three chapter values still come from Supabase. Keep chapter order configurable, separate from completion order and animation logic. The opening digit always comes first.
 
-This moment does not reveal Zilean. There is no answer-entry form at the vault and no fourth digit; Zilean's later secret act contains the final count question.
+This moment does not reveal Zilean. There is no answer-entry form at the vault; Zilean's later secret act contains the final count question and gives no digit.
 
 ---
 
@@ -58,7 +58,7 @@ This moment does not reveal Zilean. There is no answer-entry form at the vault a
 
 The vault contains the gift cards and Zilean card/toploader with its NFC indicator. The story also proposes a small tool for the underside push-gate; exact construction remains open.
 
-After all three main completions, scanning the vault's Zilean NFC sets zilean_scanned. Time freezes on desktop; only now does an antique clock portal appear and Zilean reveal himself. Repeated scans must not replay this reveal. Early scans must not bypass the three main completions.
+After all three main completions, scanning the vault's Zilean NFC sets zilean_scanned. Time freezes on desktop; only now does an antique clock portal appear and Zilean reveal himself as the box's true protector and overseer. His exchange with Yuumi acknowledges that she stole it and scattered its library. Repeated scans must not replay this reveal. Early scans must not bypass the three main completions.
 
 Zilean - The Last Purrtal gives no digit. During his final dialogue he asks how many Yuumis are physically present in the box. The player enters the count in the desktop dialogue UI; the server validates a configurable expected value (tentative default: 34) and persists `zilean_answered` before the story can continue. The remaining dialogue points toward looking beneath the box and using the tool through the underside push-gate to lift the false floor. Completing it persists `zilean_final_complete`; this records narrative completion, not proof that the physical letter was opened.
 
@@ -260,7 +260,7 @@ The interface must be reconstructable from persisted progress. Narrative scene p
 - INTRO: dormant world and click-through Yuumi introduction. No Zilean prerequisite.
 - HUB_ACTIVE: introduction finished; main portal navigation and scenes.
 - PORTAL_COMPLETE: per-champion completion flags; marked portal and revisitable digit.
-- VAULT_READY: all three main completion flags are true; show the configured three-digit code. Keep the fourth portal secret.
+- VAULT_READY: all three main completion flags are true; show the configured four-digit code. Keep the fourth portal secret.
 - SECRET_PORTAL_UNLOCKED: all three main flags and zilean_scanned are true; Zilean's portal/dialogue is available.
 - ZILEAN_QUESTION_SOLVED: the server-validated Yuumi count sets zilean_answered and permits the remaining final dialogue.
 - EPILOGUE: zilean_final_complete records completion of the final dialogue. Preserve the real letter as the ending.
@@ -347,7 +347,7 @@ Reset moet NIET prominent zichtbaar zijn voor de speler.
 4. Each main completion effect plays once and reveals exactly one configured digit.
 5. NFC gates cannot be skipped by clicking; unrelated scans do not satisfy them. Revisit/refresh of satisfied gates does not require rescanning.
 6. Main portals can be revisited. Yuumi is first, Morgana unlocks after Yuumi, and Lux unlocks after Morgana. Early portal entry and early NFC scans cannot bypass this order.
-7. Three completions reveal the complete three-digit code in configured order, without revealing the secret portal.
+7. Three completions reveal the complete four-digit code in configured order, without revealing the secret portal.
 8. The vault's valid Zilean scan reveals the fourth portal and final dialogue once; early scans cannot bypass prerequisites.
 9. Zilean gives no digit. He asks for the number of Yuumis in the physical box; incorrect answers preserve the input and keep the dialogue gated, while the configurable correct answer persists and permits the final dialogue to lead to the personal-letter epilogue.
 10. Refresh restores durable progress and unlocked portals without replaying historical reveal effects. Returning to the tab fetches immediately.

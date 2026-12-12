@@ -22,7 +22,7 @@ page.on('console', message => {
   errors.push(message.text());
 });
 if (process.env.PURRTAL_CHECK_VISUAL_ONLY === '1') {
-  const state = { completed: { yuumi: true, morgana: true, lux: true }, digits: { yuumi: 3, morgana: 7, lux: 2 }, secretUnlocked: true, zileanAnswered: false, finished: false, mode: 'preview', updatedAt: new Date().toISOString() };
+  const state = { completed: { yuumi: true, morgana: true, lux: true }, digits: { opening: 7, yuumi: 3, morgana: 7, lux: 2 }, secretUnlocked: true, zileanAnswered: false, finished: false, mode: 'preview', updatedAt: new Date().toISOString() };
   async function captureQuestion(target, path) {
     await target.route('**/api/state', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(state) }));
     await target.goto(`${base}/`);
@@ -42,6 +42,11 @@ if (process.env.PURRTAL_CHECK_VISUAL_ONLY === '1') {
 }
 const origin = { Origin: base };
 const post = async action => page.request.post(`${base}/api/debug`, { headers: origin, data: { action } });
+const initialState = await page.request.get(`${base}/api/state`);
+if (!initialState.ok() || (await initialState.json()).mode !== 'preview') {
+  await browser.close();
+  throw Error('Browser flow requires local preview; refusing to reset configured game state');
+}
 await post('reset');
 await page.goto(`${base}/?debug=1`);
 await page.getByRole('button', { name: 'Begin the story' }).waitFor();
@@ -51,17 +56,26 @@ await page.getByRole('button', { name: 'Begin the story' }).click();
 await page.getByRole('button', { name: 'Continue', exact: true }).waitFor();
 await page.waitForTimeout(1200);
 await page.screenshot({ path: `${dir}/desktop.png` });
+const openingDigit = (await (await page.request.get(`${base}/api/state`)).json()).digits.opening;
+await advanceUntil(page.getByLabel(`Revealed digit: ${openingDigit}`, { exact: true }));
+await page.screenshot({ path: `${dir}/desktop-opening-digit.png` });
+await page.getByRole('button', { name: 'View collected digits' }).click();
+const openingRow = page.getByRole('complementary', { name: 'Collected digits' }).getByText('Opening', { exact: true }).locator('..');
+if (await openingRow.locator('strong').innerText() !== String(openingDigit)) throw Error('Opening digit missing from journal');
+await page.reload();
+await page.getByLabel(`Revealed digit: ${openingDigit}`, { exact: true }).waitFor();
+if (await page.locator('[data-restoration]').count()) throw Error('Opening gift triggered an NFC restoration');
 await advanceUntil(page.getByRole('button', { name: 'Enter Yuumi’s Purrtal', exact: true }));
 await page.getByRole('button', { name: 'Enter Yuumi’s Purrtal', exact: true }).click();
 await page.locator('[data-portal-transition="yuumi"]').waitFor();
 await page.waitForTimeout(550);
 await page.screenshot({ path: `${dir}/desktop-transition-yuumi.png` });
 await page.locator('[data-view="yuumi"]').waitFor();
-await advanceUntil(page.getByText('Find the hidden tag. Tap it with your phone.'));
-await page.getByText('Find the hidden tag. Tap it with your phone.').waitFor();
+await advanceUntil(page.getByText('The doorway is clear. Something from your world must reach it.'));
+await page.getByText('The doorway is clear. Something from your world must reach it.').waitFor();
 if (await page.getByRole('button', { name: 'Continue', exact: true }).count()) throw Error('Gate can be bypassed');
 await page.getByText('A little room for a little magic.', { exact: false }).click();
-await page.getByText('Find the hidden tag. Tap it with your phone.').waitFor();
+await page.getByText('The doorway is clear. Something from your world must reach it.').waitFor();
 const early = await post('zilean');
 if (early.status() !== 409) throw Error('Early secret scan allowed');
 const earlyMorgana = await post('morgana');
@@ -106,9 +120,26 @@ await page.waitForTimeout(2200);
 await page.getByRole('button', { name: 'View the vault code', exact: true }).click();
 await advanceUntil(page.getByText('Open the vault in your box. See what it kept for you.'));
 await page.getByText('Open the vault in your box. See what it kept for you.').waitFor();
+const code = page.getByRole('group', { name: `Vault code: ${openingDigit}372`, exact: true });
+await code.waitFor();
+if ((await code.locator('strong').allTextContents()).join('') !== `${openingDigit}372`) throw Error('Incorrect four-digit vault order');
 await page.waitForTimeout(1100);
 await page.getByRole('button', { name: 'Close preview tools' }).click();
 await page.screenshot({ path: `${dir}/desktop-vault.png` });
+const mobileVault = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+await mobileVault.goto(`${base}/`);
+await mobileVault.getByRole('button', { name: 'View the vault code', exact: true }).click();
+for (let i = 0; i < 15 && !(await mobileVault.getByRole('group', { name: `Vault code: ${openingDigit}372`, exact: true }).isVisible()); i++)
+  await mobileVault.getByRole('button', { name: 'Continue', exact: true }).click();
+const mobileCode = mobileVault.getByRole('group', { name: `Vault code: ${openingDigit}372`, exact: true });
+await mobileCode.waitFor();
+for (const width of [390, 320]) {
+  await mobileVault.setViewportSize({ width, height: 844 });
+  if (await mobileVault.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('Mobile vault has horizontal overflow');
+  if (await mobileCode.evaluate(group => Array.from(group.querySelectorAll('strong, span')).some(child => child.getBoundingClientRect().right > group.getBoundingClientRect().right + 1 || child.getBoundingClientRect().left < group.getBoundingClientRect().left - 1))) throw Error('Vault digit extends outside code group');
+  await mobileVault.screenshot({ path: `${dir}/mobile-vault-${width}.png`, fullPage: true });
+}
+await mobileVault.close();
 await post('zilean');
 await page.locator('[data-rift="true"]').waitFor();
 await page.waitForTimeout(700);
@@ -164,7 +195,7 @@ if(await mobile.evaluate(()=>document.documentElement.scrollWidth>innerWidth)) t
 await mobile.goto(`${base}/tap/yuumi`);
 await mobile.getByRole('button',{name:'Try again'}).waitFor();
 await mobile.screenshot({path:`${dir}/mobile-tap.png`});
-await fs.writeFile(`${dir}/browser-results.json`,JSON.stringify({errors,checks:['opening','intro flows directly to Yuumi','distinct Yuumi, Morgana, and Lux portal crossings','distinct Yuumi, Morgana, and Lux NFC restoration ceremonies','ordered hub locks','NFC gate blocks clicks','early Morgana and Zilean rejected','unrelated scan does not release gate','poll detects matching scan','refresh restores digit','vault code','secret reveal','Zilean count answer gate','wrong count feedback','ending persists','invalid token rejected','cross-origin rejected','mobile question layout','mobile no horizontal overflow','mobile tap missing-token state']},null,2));
+await fs.writeFile(`${dir}/browser-results.json`,JSON.stringify({errors,checks:['opening','intro opening digit and journal','opening gift survives refresh without NFC restoration','four-digit code in Opening/Yuumi/Morgana/Lux order','390px and 320px vault layouts','intro flows directly to Yuumi','distinct Yuumi, Morgana, and Lux portal crossings','distinct Yuumi, Morgana, and Lux NFC restoration ceremonies','ordered hub locks','NFC gate blocks clicks','early Morgana and Zilean rejected','unrelated scan does not release gate','poll detects matching scan','refresh restores digit','vault code','secret reveal','Zilean count answer gate','wrong count feedback','ending persists','invalid token rejected','cross-origin rejected','mobile question layout','mobile no horizontal overflow','mobile tap missing-token state']},null,2));
 await browser.close();
 if(errors.length) throw Error(errors.join('\n'));
 console.log('Browser flow passed. Desktop/mobile screenshots saved.');

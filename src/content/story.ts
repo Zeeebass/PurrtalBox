@@ -129,7 +129,7 @@ export const secret: Scene[] = [
   scene("yuumi", "You kept something safe through all my chaos?\nI’m almost impressed.", "zilean-observatory", "curious"),
   scene("zilean", "Some things are worth keeping until the right moment.", "zilean-observatory"),
   scene("narrator", "Beyond the last Purrtal, the balcony is quiet.", "epilogue-terrace"),
-  scene("yuumi", "Oh! An envelope.\nThis isn’t another puzzle—it’s waiting for you.", "epilogue-terrace", "curious"),
+  scene("yuumi", "You’ve been very good company.\nEven when I made everything a little complicated.", "epilogue-terrace", "content"),
   scene("yuumi", "I think I’ll be quiet for this bit.\nJust for a little while.", "epilogue-terrace", "content"),
   scene("yuumi", "When you find it, take your time.\nThis part is yours.", "epilogue-terrace", "content")
 ];

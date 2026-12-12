@@ -124,12 +124,12 @@ export const secret: Scene[] = [
   scene("zilean", "Then every wandering echo is accounted for.\nThe last moment may move again.", "zilean-observatory"),
   scene("zilean", "There is one thing in this box that no Purrtal can deliver.\nNo puzzle can solve it.\nNo timeline can replace it.", "zilean-observatory"),
   scene("yuumi", "Oh.\nThat thing.", "zilean-observatory", "content"),
-  scene("zilean", "You already have what you need to find it.", "zilean-observatory"),
-  scene("zilean", "The journey began when you looked inside.\nThe final path begins when you look at the box from somewhere else.", "zilean-observatory"),
-  scene("yuumi", "Somewhere else.\nThat sounds suspiciously like one last clue.", "zilean-observatory", "curious"),
-  scene("zilean", "Not every gate is made to be walked through.", "zilean-observatory"),
+  scene("zilean", "I have kept it safe.\nThe words inside were never mine to read.", "zilean-observatory"),
+  scene("zilean", "There is still a side of this story you haven’t seen.", "zilean-observatory"),
+  scene("yuumi", "You kept something safe through all my chaos?\nI’m almost impressed.", "zilean-observatory", "curious"),
+  scene("zilean", "Some things are worth keeping until the right moment.", "zilean-observatory"),
   scene("narrator", "Beyond the last Purrtal, the balcony is quiet.", "epilogue-terrace"),
   scene("yuumi", "Oh! An envelope.\nThis isn’t another puzzle—it’s waiting for you.", "epilogue-terrace", "curious"),
-  scene("yuumi", "We’ve looked above things, behind things, and through things.\nFor this one, look beneath the box.", "epilogue-terrace", "curious"),
+  scene("yuumi", "I think I’ll be quiet for this bit.\nJust for a little while.", "epilogue-terrace", "content"),
   scene("yuumi", "When you find it, take your time.\nThis part is yours.", "epilogue-terrace", "content")
 ];
